@@ -61,6 +61,17 @@ class BookmarkStoreTests(unittest.TestCase):
         self.assertEqual([b["title"] for b in store.list(tag="python")], ["One"])
         self.assertEqual(store.list(tag="missing"), [])
 
+    def test_list_filters_by_any_tag(self):
+        store = self._store()
+        store.add("https://example.com", "Example", ["python", "cli"])
+        store.add("https://python.example", "Python", ["python"])
+        store.add("https://plain.example", "Plain")
+        self.assertEqual([b["title"] for b in store.list(tag="cli")], ["Example"])
+        self.assertEqual(
+            [b["title"] for b in store.list(tag="python")], ["Example", "Python"]
+        )
+        self.assertEqual(store.list(tag="missing"), [])
+
     def test_find_returns_matching_bookmark(self):
         bookmark = self._store().add("https://example.com", "Example")
         self.assertIsNotNone(self._store().find(bookmark["id"]))
