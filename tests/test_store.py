@@ -81,6 +81,15 @@ class BookmarkStoreTests(unittest.TestCase):
         store.add("https://example.com", "Example")
         self.assertEqual(store.search("Ruby"), [])
 
+    def test_remove_missing_bookmark_raises_key_error_without_changing_data(self):
+        store = self._store()
+        store.add("https://example.com", "Example")
+
+        with self.assertRaises(KeyError):
+            store.remove(999)
+
+        self.assertEqual([b["title"] for b in self._store().all()], ["Example"])
+
     def test_remove_existing_bookmark(self):
         store = self._store()
         bookmark = store.add("https://example.com", "Example")

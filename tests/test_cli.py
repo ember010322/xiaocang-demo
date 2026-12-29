@@ -87,6 +87,20 @@ class PocketMarkCliTests(unittest.TestCase):
         listed = self.run_cli("list")
         self.assertIn("No bookmarks found.", listed.stdout)
 
+    def test_remove_missing_bookmark_reports_error_without_traceback(self):
+        self.run_cli("add", "https://example.com", "--title", "Example")
+        before = self.data_file.read_text(encoding="utf-8")
+
+        result = self.run_cli("remove", "999")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Bookmark #999 not found.", result.stderr)
+        self.assertNotIn("Traceback", result.stdout + result.stderr)
+        self.assertEqual(self.data_file.read_text(encoding="utf-8"), before)
+
+        listed = self.run_cli("list")
+        self.assertIn("Example", listed.stdout)
+
     def test_data_option_overrides_environment(self):
         other_file = Path(self._tmp.name) / "other.json"
         result = self.run_cli(

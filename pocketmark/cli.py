@@ -68,7 +68,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     elif args.command == "search":
         _print_bookmarks(store.search(args.query))
     elif args.command == "remove":
-        store.remove(args.id)
+        try:
+            store.remove(args.id)
+        except KeyError:
+            print("Bookmark #{} not found.".format(args.id), file=sys.stderr)
+            return 1
         print("Removed bookmark #{}".format(args.id))
     else:  # pragma: no cover - argparse enforces a valid command
         parser.error("Unknown command: {}".format(args.command))
