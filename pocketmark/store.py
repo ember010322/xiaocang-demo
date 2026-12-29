@@ -98,12 +98,13 @@ class BookmarkStore:
         return [b for b in bookmarks if b.get("tags") and b["tags"][0] == tag]
 
     def search(self, query: str) -> List[Dict[str, Any]]:
-        """Search bookmarks by title, URL and tags."""
+        """Search bookmarks by title, URL and tags (case-insensitive)."""
+        needle = query.casefold()
         matches: List[Dict[str, Any]] = []
         for bookmark in self.all():
             haystacks = [bookmark.get("title", ""), bookmark.get("url", "")]
             haystacks.extend(bookmark.get("tags", []))
-            if any(query in value for value in haystacks):
+            if any(needle in value.casefold() for value in haystacks):
                 matches.append(bookmark)
         return matches
 

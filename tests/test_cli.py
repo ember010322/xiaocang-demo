@@ -77,6 +77,25 @@ class PocketMarkCliTests(unittest.TestCase):
         self.assertEqual(missing.returncode, 0, missing.stderr)
         self.assertIn("No bookmarks found.", missing.stdout)
 
+    def test_search_case_insensitive(self):
+        self.run_cli(
+            "add",
+            "https://example.com/actions",
+            "--title",
+            "GitHub Actions Guide",
+            "--tag",
+            "ci",
+        )
+
+        for query in ("github", "GitHub", "GITHUB", "ACTIONS", "CI"):
+            found = self.run_cli("search", query)
+            self.assertEqual(found.returncode, 0, found.stderr)
+            self.assertIn("GitHub Actions Guide", found.stdout)
+
+        missing = self.run_cli("search", "gitlab")
+        self.assertEqual(missing.returncode, 0, missing.stderr)
+        self.assertIn("No bookmarks found.", missing.stdout)
+
     def test_remove_existing_bookmark(self):
         self.run_cli("add", "https://example.com", "--title", "Example")
 
