@@ -7,8 +7,8 @@ PocketMark 是一个用 Python 标准库实现的命令行书签管理器：书�
 ## 功能
 
 - `add`：添加书签，可写标题和多个标签。
-- `list`：列出全部书签，可按标签过滤。
-- `search`：按标题、URL、标签搜索书签。
+- `list`：列出全部书签，可按标签过滤，支持 `--json` 结构化输出。
+- `search`：按标题、URL、标签搜索书签，支持 `--json` 结构化输出。
 - `remove`：按 id 删除书签。
 - 数据只保存在本地 JSON 文件，不联网。
 
@@ -53,6 +53,7 @@ python3 -m pocketmark add https://docs.python.org/3/ --title "Python Docs" --tag
 ```bash
 python3 -m pocketmark list
 python3 -m pocketmark list --tag docs
+python3 -m pocketmark list --tag docs --json
 ```
 
 `--tag TAG` 过滤出 tags 中任意一个标签等于 TAG 的书签，不只看第一个标签。
@@ -62,6 +63,7 @@ python3 -m pocketmark list --tag docs
 ```bash
 python3 -m pocketmark search python
 python3 -m pocketmark search "Python Docs"
+python3 -m pocketmark search python --json
 ```
 
 搜索对标题、URL 和标签做子串匹配，大小写不敏感。
@@ -88,7 +90,7 @@ python3 -m unittest discover -s tests -t . -v
 
 - 单用户本地工具，没有账号、同步和并发写入锁。
 - 没有导入/导出命令；需要备份时可以直接复制 JSON 数据文件。
-- 只支持纯文本输出，`list` / `search` 的 `--json` 模式尚未实现。
+- `list` / `search` 默认输出纯文本，加 `--json` 时输出包含 `id`、`title`、`url`、`tags` 字段的 JSON 数组。
 - 标签按字符串精确匹配；搜索是大小写不敏感的子串匹配（见上文）。
 - URL 不做格式或可达性校验。
 - 数据文件损坏或格式不对时会直接报错，不提供自动修复。
