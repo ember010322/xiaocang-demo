@@ -76,6 +76,31 @@ class BookmarkStoreTests(unittest.TestCase):
         )
         self.assertEqual([b["title"] for b in store.search("reference")], ["Python Docs"])
 
+    def test_search_is_case_insensitive_for_title_url_and_tag(self):
+        store = self._store()
+        store.add(
+            "https://Example.com/Actions",
+            "GitHub Actions Guide",
+            ["CI"],
+        )
+        self.assertEqual(
+            [b["title"] for b in store.search("github")],
+            ["GitHub Actions Guide"],
+        )
+        self.assertEqual(
+            [b["title"] for b in store.search("example.com/actions")],
+            ["GitHub Actions Guide"],
+        )
+        self.assertEqual(
+            [b["title"] for b in store.search("ci")],
+            ["GitHub Actions Guide"],
+        )
+        self.assertEqual(
+            [b["title"] for b in store.search("GITHUB ACTIONS")],
+            ["GitHub Actions Guide"],
+        )
+        self.assertEqual(store.search("gitlab"), [])
+
     def test_search_returns_empty_list_when_nothing_matches(self):
         store = self._store()
         store.add("https://example.com", "Example")
