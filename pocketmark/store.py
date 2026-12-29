@@ -95,7 +95,7 @@ class BookmarkStore:
         bookmarks = self.all()
         if tag is None:
             return bookmarks
-        return [b for b in bookmarks if b.get("tags") and b["tags"][0] == tag]
+        return [b for b in bookmarks if tag in (b.get("tags") or [])]
 
     def search(self, query: str) -> List[Dict[str, Any]]:
         """Search bookmarks by title, URL and tags."""

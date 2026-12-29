@@ -66,6 +66,22 @@ class PocketMarkCliTests(unittest.TestCase):
         self.assertIn("Python", result.stdout)
         self.assertNotIn("Misc", result.stdout)
 
+    def test_list_with_non_first_tag(self):
+        self.run_cli(
+            "add",
+            "https://example.com",
+            "--title",
+            "Example",
+            "--tag",
+            "python",
+            "--tag",
+            "cli",
+        )
+        result = self.run_cli("list", "--tag", "cli")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Example", result.stdout)
+        self.assertNotIn("No bookmarks found.", result.stdout)
+
     def test_search_exact_case(self):
         self.run_cli("add", "https://docs.python.org", "--title", "Python Docs")
 
