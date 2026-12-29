@@ -96,6 +96,66 @@ class PocketMarkCliTests(unittest.TestCase):
         self.assertTrue(other_file.exists())
         self.assertFalse(self.data_file.exists())
 
+    def test_list_json_output(self):
+        self.run_cli(
+            "add", "https://example.com", "--title", "Example", "--tag", "reference"
+        )
+
+        result = self.run_cli("list", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["id"], 1)
+        self.assertEqual(data[0]["title"], "Example")
+        self.assertEqual(data[0]["url"], "https://example.com")
+        self.assertEqual(data[0]["tags"], ["reference"])
+
+    def test_list_json_with_tag_filter(self):
+        self.run_cli(
+            "add", "https://python.example", "--title", "Python", "--tag", "python"
+        )
+        self.run_cli("add", "https://misc.example", "--title", "Misc", "--tag", "misc")
+
+        text_result = self.run_cli("list", "--tag", "python")
+        json_result = self.run_cli("list", "--json", "--tag", "python")
+        self.assertEqual(json_result.returncode, 0, json_result.stderr)
+
+        data = json.loads(json_result.stdout)
+        self.assertEqual([item["title"] for item in data], ["Python"])
+        self.assertEqual(data[0]["tags"], ["python"])
+        self.assertIn("Python", text_result.stdout)
+        self.assertNotIn("Misc", text_result.stdout)
+
+    def test_search_json_output(self):
+        self.run_cli(
+            "add", "https://docs.python.org", "--title", "Python Docs", "--tag", "reference"
+        )
+        self.run_cli("add", "https://ruby-lang.org", "--title", "Ruby", "--tag", "misc")
+
+        result = self.run_cli("search", "Python", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["id"], 1)
+        self.assertEqual(data[0]["title"], "Python Docs")
+        self.assertEqual(data[0]["url"], "https://docs.python.org")
+        self.assertEqual(data[0]["tags"], ["reference"])
+
+    def test_json_empty_results_are_empty_arrays(self):
+        listed = self.run_cli("list", "--json")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertEqual(json.loads(listed.stdout), [])
+
+        self.run_cli("add", "https://example.com", "--title", "Example")
+
+        missing = self.run_cli("search", "Ruby", "--json")
+        self.assertEqual(missing.returncode, 0, missing.stderr)
+        self.assertEqual(json.loads(missing.stdout), [])
+
+        unmatched_tag = self.run_cli("list", "--tag", "missing", "--json")
+        self.assertEqual(unmatched_tag.returncode, 0, unmatched_tag.stderr)
+        self.assertEqual(json.loads(unmatched_tag.stdout), [])
+
     def test_missing_command_exits_non_zero(self):
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
